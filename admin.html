@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Esfera de Deseos · Control</title>
+  <link rel="stylesheet" href="css/shared.css?v=20261214a" />
+  <link rel="stylesheet" href="css/admin.css?v=20261214a" />
+</head>
+<body class="admin-body">
+  <main class="admin-container">
+    <header class="admin-header glass-panel">
+      <div class="admin-brand">
+        <span class="brand-star" style="font-size:1.6rem;">❄</span>
+        <div>
+          <h1>ESFERA DE DESEOS · Control</h1>
+        </div>
+      </div>
+
+      <div class="admin-header-right">
+        <div class="mode-switch-box">
+          <span class="mode-switch-text">
+            Audio Escenario: <span id="audioLabel">Off</span>
+          </span>
+          <label class="switch-toggle" title="Activar o desactivar sonidos en la pantalla gigante">
+            <input id="audioEnabledToggle" type="checkbox" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="mode-switch-box">
+          <span class="mode-switch-text">
+            Modo: <span id="modeLabel">Automático</span>
+          </span>
+          <label class="switch-toggle" title="Cambiar entre Automático y Moderación Manual">
+            <input id="moderationModeToggle" type="checkbox" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div id="connectionBadge" class="mode-badge">
+          <span class="dot"></span>
+          <span id="connectionLabel">Conectando...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Métricas en Vivo -->
+    <section class="metrics-grid">
+      <article class="metric-card glass-panel">
+        <span class="metric-label">Total Recibidos</span>
+        <strong id="metricTotal" class="metric-value">0</strong>
+      </article>
+      <article class="metric-card glass-panel is-pending">
+        <span class="metric-label">Pendientes</span>
+        <strong id="metricPending" class="metric-value">0</strong>
+      </article>
+      <article class="metric-card glass-panel is-approved">
+        <span class="metric-label">Aprobados</span>
+        <strong id="metricApproved" class="metric-value">0</strong>
+      </article>
+      <article class="metric-card glass-panel is-rejected">
+        <span class="metric-label">Rechazados</span>
+        <strong id="metricRejected" class="metric-value">0</strong>
+      </article>
+    </section>
+
+    <!-- Control de Esfera -->
+    <section class="stage-controls glass-panel">
+      <span class="controls-title">Control de Esfera Gigante</span>
+      <div class="controls-actions">
+        <button id="shakeStageBtn" class="btn btn-emerald" type="button">
+          ❄ Agitar Esfera Gigante
+        </button>
+        <button id="fireworksBtn" class="btn btn-gold" type="button">
+          🎆 Fuegos Artificiales
+        </button>
+        <button id="exportCsvBtn" class="btn btn-ghost" type="button">
+          📥 Exportar CSV
+        </button>
+        <button id="resetAllBtn" class="btn btn-danger" type="button">
+          🗑 Reiniciar Esfera
+        </button>
+      </div>
+    </section>
+
+    <!-- QR para Participantes -->
+    <section class="stage-controls glass-panel" style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+      <div>
+        <span class="controls-title">Código QR para Participantes</span>
+        <p id="adminQrUrl" style="font-size:0.85rem;color:rgba(255,255,255,0.72);margin:6px 0 12px;word-break:break-all;"></p>
+        <button id="copyQrUrlBtn" class="btn btn-ghost" type="button">📋 Copiar Enlace</button>
+        <span style="font-size:0.8rem;color:rgba(255,255,255,0.58);margin-left:10px;">Tip: En pantalla.html presiona <strong>Q</strong> para mostrar/ocultar el QR.</span>
+      </div>
+      <div style="background:#fff;padding:8px;border-radius:14px;">
+        <img id="adminQrImg" alt="QR de acceso" style="display:block;width:116px;height:116px;" />
+      </div>
+    </section>
+
+    <!-- Cola de Moderación -->
+    <section class="queue-section glass-panel">
+      <div class="queue-toolbar">
+        <h2>Cola de Deseos</h2>
+        <div class="filter-tabs" id="filterTabs">
+          <button type="button" class="filter-tab is-active" data-filter="all">Todos</button>
+          <button type="button" class="filter-tab" data-filter="pending">Pendientes</button>
+          <button type="button" class="filter-tab" data-filter="approved">Aprobados</button>
+          <button type="button" class="filter-tab" data-filter="rejected">Rechazados</button>
+        </div>
+      </div>
+
+      <div id="wishesList" class="wishes-list">
+        <div class="wish-empty">Esperando deseos en tiempo real...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/firebase-config.js?v=20261214a"></script>
+  <script src="js/admin.js?v=20261214a"></script>
+</body>
+</html>

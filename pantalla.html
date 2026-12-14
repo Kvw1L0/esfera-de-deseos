@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Esfera de Deseos — Pantalla Gigante</title>
+  <link rel="stylesheet" href="css/shared.css?v=20261214a" />
+  <link rel="stylesheet" href="css/pantalla.css?v=20261214a" />
+</head>
+<body class="pantalla-body">
+  <canvas id="stageCanvas"></canvas>
+
+  <!-- Tarjeta de Deseo Destacado dentro de la Esfera -->
+  <div id="wishShowcase" class="globe-wish-showcase is-hidden" aria-live="polite">
+    <div class="globe-wish-card">
+      <div class="globe-wish-icon">❄</div>
+      <p id="wishShowcaseText" class="globe-wish-text"></p>
+      <span id="wishShowcaseAuthor" class="globe-wish-author"></span>
+    </div>
+  </div>
+
+  <!-- Overlay QR opcional (tecla Q) -->
+  <div id="stageQrOverlay" class="stage-qr-overlay is-hidden" aria-hidden="true">
+    <div class="stage-qr-card glass-panel">
+      <h3>Escanea y envía tu deseo</h3>
+      <div class="qr-frame">
+        <img id="stageQrImg" alt="Código QR Esfera de Deseos" />
+      </div>
+      <p class="qr-url-hint" id="stageQrUrl"></p>
+      <span class="qr-key-tip">Presiona <strong>Q</strong> para ocultar</span>
+    </div>
+  </div>
+
+  <script src="js/firebase-config.js?v=20261214a"></script>
+  <script src="js/pantalla.js?v=20261214a"></script>
+</body>
+</html>
