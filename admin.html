@@ -30,6 +30,16 @@
 
         <div class="mode-switch-box">
           <span class="mode-switch-text">
+            Auto-Voz IA: <span id="autoReadIALabel">On</span>
+          </span>
+          <label class="switch-toggle" title="Leer automáticamente los deseos aprobados en pantalla-ia.html">
+            <input id="autoReadIAToggle" type="checkbox" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="mode-switch-box">
+          <span class="mode-switch-text">
             Modo: <span id="modeLabel">Automático</span>
           </span>
           <label class="switch-toggle" title="Cambiar entre Automático y Moderación Manual">
@@ -72,6 +82,9 @@
         <button id="shakeStageBtn" class="btn btn-emerald" type="button">
           ❄ Agitar Esfera Gigante
         </button>
+        <a href="pantalla-ia.html" target="_blank" class="btn btn-gold" style="text-decoration:none;">
+          🎙 Abrir Pantalla Voz IA
+        </a>
         <button id="fireworksBtn" class="btn btn-gold" type="button">
           🎆 Fuegos Artificiales
         </button>

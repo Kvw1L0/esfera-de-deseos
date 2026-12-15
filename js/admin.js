@@ -8,6 +8,8 @@
 
   const audioToggle = document.getElementById("audioEnabledToggle");
   const audioLabel = document.getElementById("audioLabel");
+  const autoReadIAToggle = document.getElementById("autoReadIAToggle");
+  const autoReadIALabel = document.getElementById("autoReadIALabel");
   const moderationToggle = document.getElementById("moderationModeToggle");
   const modeLabel = document.getElementById("modeLabel");
   const connectionBadge = document.getElementById("connectionBadge");
@@ -93,6 +95,7 @@
             ${w.status !== "approved" ? `<button class="btn btn-emerald btn-sm" data-action="approve">✓ Aprobar</button>` : ""}
             ${w.status !== "rejected" ? `<button class="btn btn-danger btn-sm" data-action="reject">✕ Rechazar</button>` : ""}
             ${w.status === "approved" ? `<button class="btn btn-gold btn-sm" data-action="highlight">❄ Destacar</button>` : ""}
+            ${w.status === "approved" ? `<button class="btn btn-emerald btn-sm" data-action="readAloud">🎙 Voz IA</button>` : ""}
           </div>
         </article>
       `;
@@ -109,6 +112,7 @@
     if (action === "approve") window.EsferaDB.updateWishStatus(id, "approved");
     else if (action === "reject") window.EsferaDB.updateWishStatus(id, "rejected");
     else if (action === "highlight") window.EsferaDB.triggerHighlight(id);
+    else if (action === "readAloud") window.EsferaDB.triggerReadAloud(id);
   });
 
   filterTabs.addEventListener("click", (e) => {
@@ -121,6 +125,10 @@
 
   audioToggle.addEventListener("change", () => {
     window.EsferaDB.updateSettings({ audioEnabled: audioToggle.checked });
+  });
+
+  autoReadIAToggle?.addEventListener("change", () => {
+    window.EsferaDB.updateSettings({ autoReadIA: autoReadIAToggle.checked });
   });
 
   moderationToggle.addEventListener("change", () => {
@@ -172,6 +180,10 @@
     window.EsferaDB.subscribeSettings((settings) => {
       audioToggle.checked = Boolean(settings.audioEnabled);
       audioLabel.textContent = audioToggle.checked ? "On" : "Off";
+      if (autoReadIAToggle) {
+        autoReadIAToggle.checked = settings.autoReadIA !== false;
+        autoReadIALabel.textContent = autoReadIAToggle.checked ? "On" : "Off";
+      }
       const isManual = settings.moderationMode === "manual";
       moderationToggle.checked = isManual;
       modeLabel.textContent = isManual ? "Manual" : "Automático";

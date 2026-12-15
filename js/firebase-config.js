@@ -137,11 +137,13 @@ function containsBlockedWords(text) {
     wishes: {},
     settings: {
       moderationMode: "auto", // "auto" | "manual"
-      audioEnabled: false
+      audioEnabled: false,
+      autoReadIA: true
     },
     commands: {
       shake: 0,
       highlight: null,
+      readAloud: null,
       fireworks: 0,
       reset: 0
     }
@@ -164,7 +166,7 @@ function containsBlockedWords(text) {
     const wishListeners = new Set();
     const settingsListeners = new Set();
     const commandListeners = new Set();
-    let lastCmd = { shake: 0, highlightTs: 0, fireworks: 0, reset: 0 };
+    let lastCmd = { shake: 0, highlightTs: 0, readAloudTs: 0, fireworks: 0, reset: 0 };
 
     function readState() {
       try {
@@ -200,6 +202,10 @@ function containsBlockedWords(text) {
         lastCmd.highlightTs = cmds.highlight.timestamp;
         commandListeners.forEach((cb) => cb({ type: "highlight", wishId: cmds.highlight.wishId, timestamp: cmds.highlight.timestamp }));
       }
+      if (cmds.readAloud && cmds.readAloud.timestamp > lastCmd.readAloudTs) {
+        lastCmd.readAloudTs = cmds.readAloud.timestamp;
+        commandListeners.forEach((cb) => cb({ type: "readAloud", wishId: cmds.readAloud.wishId, timestamp: cmds.readAloud.timestamp }));
+      }
       if (cmds.fireworks && cmds.fireworks > lastCmd.fireworks) {
         lastCmd.fireworks = cmds.fireworks;
         commandListeners.forEach((cb) => cb({ type: "fireworks", timestamp: cmds.fireworks }));
@@ -214,6 +220,7 @@ function containsBlockedWords(text) {
     lastCmd = {
       shake: initial.commands.shake || 0,
       highlightTs: initial.commands.highlight?.timestamp || 0,
+      readAloudTs: initial.commands.readAloud?.timestamp || 0,
       fireworks: initial.commands.fireworks || 0,
       reset: initial.commands.reset || 0
     };
@@ -279,6 +286,12 @@ function containsBlockedWords(text) {
         state.commands.shake = Date.now();
         writeState(state);
       },
+      async triggerReadAloud(wishId) {
+        const state = readState();
+        state.commands.readAloud = { wishId, timestamp: Date.now() };
+        state.commands.shake = Date.now();
+        writeState(state);
+      },
       async triggerFireworks() {
         const state = readState();
         state.commands.fireworks = Date.now();
@@ -302,7 +315,7 @@ function containsBlockedWords(text) {
     let currentSettings = { ...DEFAULT_STATE.settings };
     let initialized = false;
     let initPromise = null;
-    const baseline = { shake: Date.now(), highlightTs: Date.now(), fireworks: Date.now(), reset: Date.now() };
+    const baseline = { shake: Date.now(), highlightTs: Date.now(), readAloudTs: Date.now(), fireworks: Date.now(), reset: Date.now() };
 
     async function ensureInit() {
       if (initialized) return { isDemoMode: false };
@@ -366,6 +379,10 @@ function containsBlockedWords(text) {
               baseline.highlightTs = cmds.highlight.timestamp;
               cb({ type: "highlight", wishId: cmds.highlight.wishId, timestamp: cmds.highlight.timestamp });
             }
+            if (cmds.readAloud && cmds.readAloud.timestamp > baseline.readAloudTs) {
+              baseline.readAloudTs = cmds.readAloud.timestamp;
+              cb({ type: "readAloud", wishId: cmds.readAloud.wishId, timestamp: cmds.readAloud.timestamp });
+            }
             if (cmds.fireworks && cmds.fireworks > baseline.fireworks) {
               baseline.fireworks = cmds.fireworks;
               cb({ type: "fireworks", timestamp: cmds.fireworks });
@@ -413,6 +430,13 @@ function containsBlockedWords(text) {
         await ensureInit();
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), {
           highlight: { wishId, timestamp: Date.now() },
+          shake: Date.now()
+        });
+      },
+      async triggerReadAloud(wishId) {
+        await ensureInit();
+        await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), {
+          readAloud: { wishId, timestamp: Date.now() },
           shake: Date.now()
         });
       },

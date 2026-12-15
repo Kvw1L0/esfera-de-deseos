@@ -1,0 +1,11 @@
+{
+  "name": "esfera-de-deseos",
+  "version": "1.0.0",
+  "description": "Esfera de Deseos con proyección IA en vivo (ElevenLabs + OpenAI TTS + Avatar Lip-Sync)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
