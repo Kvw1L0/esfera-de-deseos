@@ -31,7 +31,7 @@ if (fs.existsSync(envPath)) {
 
 const PORT = Number(process.env.PORT || 3000);
 const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || "";
-const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || "JBFqnCBsd6RMkjVDRZzb";
+const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || "oQL5kq26ctJzupM0mJot";
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
 const OPENAI_TTS_VOICE = process.env.OPENAI_TTS_VOICE || "onyx";
 
