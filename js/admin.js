@@ -10,6 +10,8 @@
   const audioLabel = document.getElementById("audioLabel");
   const autoReadIAToggle = document.getElementById("autoReadIAToggle");
   const autoReadIALabel = document.getElementById("autoReadIALabel");
+  const musicEnabledIAToggle = document.getElementById("musicEnabledIAToggle");
+  const musicIALabel = document.getElementById("musicIALabel");
   const moderationToggle = document.getElementById("moderationModeToggle");
   const modeLabel = document.getElementById("modeLabel");
   const connectionBadge = document.getElementById("connectionBadge");
@@ -131,6 +133,10 @@
     window.EsferaDB.updateSettings({ autoReadIA: autoReadIAToggle.checked });
   });
 
+  musicEnabledIAToggle?.addEventListener("change", () => {
+    window.EsferaDB.updateSettings({ musicEnabledIA: musicEnabledIAToggle.checked });
+  });
+
   moderationToggle.addEventListener("change", () => {
     window.EsferaDB.updateSettings({ moderationMode: moderationToggle.checked ? "manual" : "auto" });
   });
@@ -183,6 +189,10 @@
       if (autoReadIAToggle) {
         autoReadIAToggle.checked = settings.autoReadIA !== false;
         autoReadIALabel.textContent = autoReadIAToggle.checked ? "On" : "Off";
+      }
+      if (musicEnabledIAToggle) {
+        musicEnabledIAToggle.checked = settings.musicEnabledIA !== false;
+        musicIALabel.textContent = musicEnabledIAToggle.checked ? "On" : "Off";
       }
       const isManual = settings.moderationMode === "manual";
       moderationToggle.checked = isManual;

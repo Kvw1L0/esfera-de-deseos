@@ -283,7 +283,7 @@
     return curY;
   }
 
-  function downloadSantaPostcard(author, message) {
+  async function downloadSantaPostcard(author, message) {
     const c = document.createElement("canvas");
     c.width = 1080;
     c.height = 1350;
@@ -450,9 +450,28 @@
     ctx.font = "700 32px Georgia, serif";
     ctx.fillText(`— ${author}`, 540, Math.min(1170, lastY + 70));
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-    ctx.font = "600 22px Georgia, serif";
-    ctx.fillText("FELIZ NAVIDAD · METHANEX", 540, 1272);
+    try {
+      const logo = new Image();
+      logo.crossOrigin = "anonymous";
+      await new Promise((res, rej) => {
+        logo.onload = res;
+        logo.onerror = rej;
+        logo.src = "assets/logo-methanex.png";
+      });
+      const pillW = 280;
+      const pillH = 74;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+      ctx.beginPath();
+      ctx.roundRect(540 - pillW * 0.5, 1228, pillW, pillH, 37);
+      ctx.fill();
+      const lH = 48;
+      const lW = lH * (logo.naturalWidth / Math.max(1, logo.naturalHeight));
+      ctx.drawImage(logo, 540 - lW * 0.5, 1228 + (pillH - lH) * 0.5, lW, lH);
+    } catch {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.font = "600 22px Georgia, serif";
+      ctx.fillText("FELIZ NAVIDAD · METHANEX", 540, 1272);
+    }
 
     const link = document.createElement("a");
     link.download = "mi-deseo-con-santa.png";
