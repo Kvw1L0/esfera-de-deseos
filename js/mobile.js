@@ -254,14 +254,216 @@
   });
 
   snowGlobeOrb.addEventListener("click", (e) => {
-    if (e.target === authorInput || e.target === wishInput || e.target === anotherWishBtn) return;
+    if (e.target === authorInput || e.target === wishInput || e.target === anotherWishBtn || e.target.id === "downloadCardBtn") return;
     requestMotionIfNeeded();
     triggerGlobeShake(false);
   });
 
   // --------------------------------------------------------------------------
-  // 4. Envío del Deseo
+  // 4. Envío del Deseo & Recuerdo Descargable con Santa y la Esfera
   // --------------------------------------------------------------------------
+  let lastSentWish = { author: "Amigo", message: "Feliz Navidad" };
+  const downloadCardBtn = document.getElementById("downloadCardBtn");
+
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(" ");
+    let line = "";
+    let curY = y;
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + " ";
+      if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+        ctx.fillText(line.trim(), x, curY);
+        line = words[n] + " ";
+        curY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    if (line.trim()) ctx.fillText(line.trim(), x, curY);
+    return curY;
+  }
+
+  function downloadSantaPostcard(author, message) {
+    const c = document.createElement("canvas");
+    c.width = 1080;
+    c.height = 1350;
+    const ctx = c.getContext("2d");
+
+    // Fondo nocturno invernal
+    const bg = ctx.createLinearGradient(0, 0, 0, 1350);
+    bg.addColorStop(0, "#050c1a");
+    bg.addColorStop(0.55, "#0b1e36");
+    bg.addColorStop(1, "#091c18");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    // Estrellas y nieve de fondo
+    for (let i = 0; i < 120; i++) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + Math.random() * 0.65})`;
+      ctx.beginPath();
+      ctx.arc(Math.random() * 1080, Math.random() * 1350, 1.5 + Math.random() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Doble marco dorado
+    ctx.strokeStyle = "rgba(255, 209, 102, 0.85)";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(36, 36, 1008, 1278);
+    ctx.strokeStyle = "rgba(255, 209, 102, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(54, 54, 972, 1242);
+
+    // Título superior
+    ctx.fillStyle = "#FFD166";
+    ctx.font = "700 32px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("✦  ESFERA DE DESEOS  ✦", 540, 118);
+
+    // Santa Claus detrás de la esfera sosteniéndola
+    const sx = 540;
+    const sy = 360;
+
+    // Traje rojo
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 185, 195, 145, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Rostro, barba y gorro de Santa
+    ctx.fillStyle = "#f6c9a5";
+    ctx.beginPath();
+    ctx.arc(sx, sy, 88, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(sx, sy + 32, 86, 0, Math.PI);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sx - 44, sy + 44, 34, 0, Math.PI * 2);
+    ctx.arc(sx + 44, sy + 44, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ojos y nariz
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.arc(sx - 28, sy - 14, 7, 0, Math.PI * 2);
+    ctx.arc(sx + 28, sy - 14, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e8997a";
+    ctx.beginPath();
+    ctx.arc(sx, sy + 8, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Gorro
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.moveTo(sx - 84, sy - 50);
+    ctx.quadraticCurveTo(sx - 12, sy - 175, sx + 105, sy - 102);
+    ctx.lineTo(sx + 84, sy - 50);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(sx - 92, sy - 64, 184, 28, 14);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sx + 108, sy - 98, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Esfera de Cristal sostenida por Santa
+    const gx = 540;
+    const gy = 655;
+    const gr = 205;
+
+    const halo = ctx.createRadialGradient(gx, gy, gr * 0.7, gx, gy, gr * 1.45);
+    halo.addColorStop(0, "rgba(186, 230, 253, 0.35)");
+    halo.addColorStop(1, "rgba(186, 230, 253, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+    ctx.clip();
+
+    const orbBg = ctx.createRadialGradient(gx - 40, gy - 50, 12, gx, gy, gr);
+    orbBg.addColorStop(0, "#143558");
+    orbBg.addColorStop(1, "#061120");
+    ctx.fillStyle = orbBg;
+    ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+
+    // Colina y pino dentro de la esfera
+    ctx.fillStyle = "#dceefb";
+    ctx.beginPath();
+    ctx.ellipse(gx, gy + gr * 0.82, gr * 1.05, gr * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#15803d";
+    ctx.beginPath();
+    ctx.moveTo(gx, gy - 95);
+    ctx.lineTo(gx + 85, gy + 115);
+    ctx.lineTo(gx - 85, gy + 115);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#FFD166";
+    ctx.beginPath();
+    ctx.arc(gx, gy - 102, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nieve dentro de la esfera
+    for (let i = 0; i < 65; i++) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.beginPath();
+      ctx.arc(gx + (Math.random() - 0.5) * gr * 1.8, gy + (Math.random() - 0.5) * gr * 1.8, 2 + Math.random() * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.78)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Manos blancas de Santa abrazando los lados de la esfera
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(gx - gr + 10, gy + 28, 36, 0, Math.PI * 2);
+    ctx.arc(gx + gr - 10, gy + 28, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Carta / Pergamino del deseo abajo
+    ctx.fillStyle = "rgba(10, 22, 38, 0.82)";
+    ctx.strokeStyle = "rgba(255, 209, 102, 0.6)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(100, 900, 880, 310, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "italic 38px Georgia, serif";
+    const lastY = wrapCanvasText(ctx, `“${message}”`, 540, 975, 780, 52);
+
+    ctx.fillStyle = "#FFD166";
+    ctx.font = "700 32px Georgia, serif";
+    ctx.fillText(`— ${author}`, 540, Math.min(1170, lastY + 70));
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.font = "600 22px Georgia, serif";
+    ctx.fillText("FELIZ NAVIDAD · METHANEX", 540, 1272);
+
+    const link = document.createElement("a");
+    link.download = "mi-deseo-con-santa.png";
+    link.href = c.toDataURL("image/png");
+    link.click();
+  }
+
+  downloadCardBtn?.addEventListener("click", () => {
+    downloadSantaPostcard(lastSentWish.author, lastSentWish.message);
+  });
+
   wishInput.addEventListener("input", () => {
     charCounter.textContent = `${wishInput.value.length}/140`;
   });
@@ -287,6 +489,7 @@
       if (wish.status === "rejected") {
         await window.NDModal.alert("Tu mensaje contiene palabras no permitidas. Intenta con otro deseo.", "Mensaje bloqueado", "⚠");
       } else {
+        lastSentWish = { author, message };
         wishFormView.classList.add("is-hidden");
         wishSentView.classList.remove("is-hidden");
         sendWishBtn.classList.add("is-hidden");
