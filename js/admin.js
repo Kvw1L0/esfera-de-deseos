@@ -12,6 +12,8 @@
   const autoReadIALabel = document.getElementById("autoReadIALabel");
   const musicEnabledIAToggle = document.getElementById("musicEnabledIAToggle");
   const musicIALabel = document.getElementById("musicIALabel");
+  const stagePausedIAToggle = document.getElementById("stagePausedIAToggle");
+  const stagePausedIALabel = document.getElementById("stagePausedIALabel");
   const moderationToggle = document.getElementById("moderationModeToggle");
   const modeLabel = document.getElementById("modeLabel");
   const connectionBadge = document.getElementById("connectionBadge");
@@ -23,9 +25,18 @@
   const metricRejected = document.getElementById("metricRejected");
 
   const shakeStageBtn = document.getElementById("shakeStageBtn");
+  const goldenDrawBtn = document.getElementById("goldenDrawBtn");
+  const skipWishBtn = document.getElementById("skipWishBtn");
   const fireworksBtn = document.getElementById("fireworksBtn");
   const exportCsvBtn = document.getElementById("exportCsvBtn");
   const resetAllBtn = document.getElementById("resetAllBtn");
+
+  const customSpeakInput = document.getElementById("customSpeakInput");
+  const customSpeakBtn = document.getElementById("customSpeakBtn");
+  const musicVolumeSlider = document.getElementById("musicVolumeSlider");
+  const musicVolumeValue = document.getElementById("musicVolumeValue");
+  const voiceVolumeSlider = document.getElementById("voiceVolumeSlider");
+  const voiceVolumeValue = document.getElementById("voiceVolumeValue");
 
   const adminQrUrl = document.getElementById("adminQrUrl");
   const adminQrImg = document.getElementById("adminQrImg");
@@ -137,12 +148,64 @@
     window.EsferaDB.updateSettings({ musicEnabledIA: musicEnabledIAToggle.checked });
   });
 
+  stagePausedIAToggle?.addEventListener("change", () => {
+    window.EsferaDB.updateSettings({ stagePausedIA: stagePausedIAToggle.checked });
+  });
+
   moderationToggle.addEventListener("change", () => {
     window.EsferaDB.updateSettings({ moderationMode: moderationToggle.checked ? "manual" : "auto" });
   });
 
   shakeStageBtn.addEventListener("click", () => window.EsferaDB.triggerShake());
   fireworksBtn.addEventListener("click", () => window.EsferaDB.triggerFireworks());
+
+  goldenDrawBtn?.addEventListener("click", () => {
+    const approved = allWishes.filter((w) => w.status === "approved");
+    if (approved.length === 0) {
+      window.NDModal.alert("No hay deseos aprobados aún para realizar el sorteo.");
+      return;
+    }
+    const pick = approved[Math.floor(Math.random() * approved.length)];
+    window.EsferaDB.triggerGoldenDraw({
+      id: pick.id,
+      author: pick.author || "Un invitado especial",
+      message: pick.message || ""
+    });
+  });
+
+  skipWishBtn?.addEventListener("click", () => {
+    window.EsferaDB.triggerSkipWish();
+  });
+
+  function sendCustomSpeak() {
+    const text = (customSpeakInput?.value || "").trim();
+    if (!text) return;
+    window.EsferaDB.triggerCustomSpeak(text);
+    customSpeakInput.value = "";
+  }
+  customSpeakBtn?.addEventListener("click", sendCustomSpeak);
+  customSpeakInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendCustomSpeak();
+    }
+  });
+
+  musicVolumeSlider?.addEventListener("input", () => {
+    const val = Number(musicVolumeSlider.value);
+    if (musicVolumeValue) musicVolumeValue.textContent = `${val}%`;
+  });
+  musicVolumeSlider?.addEventListener("change", () => {
+    window.EsferaDB.updateSettings({ musicVolumeIA: Number(musicVolumeSlider.value) / 100 });
+  });
+
+  voiceVolumeSlider?.addEventListener("input", () => {
+    const val = Number(voiceVolumeSlider.value);
+    if (voiceVolumeValue) voiceVolumeValue.textContent = `${val}%`;
+  });
+  voiceVolumeSlider?.addEventListener("change", () => {
+    window.EsferaDB.updateSettings({ voiceVolumeIA: Number(voiceVolumeSlider.value) / 100 });
+  });
 
   exportCsvBtn.addEventListener("click", () => {
     if (allWishes.length === 0) {
@@ -193,6 +256,20 @@
       if (musicEnabledIAToggle) {
         musicEnabledIAToggle.checked = settings.musicEnabledIA !== false;
         musicIALabel.textContent = musicEnabledIAToggle.checked ? "On" : "Off";
+      }
+      if (stagePausedIAToggle) {
+        stagePausedIAToggle.checked = Boolean(settings.stagePausedIA);
+        stagePausedIALabel.textContent = stagePausedIAToggle.checked ? "Sí" : "No";
+      }
+      if (typeof settings.musicVolumeIA === "number" && musicVolumeSlider) {
+        const pct = Math.round(settings.musicVolumeIA * 100);
+        musicVolumeSlider.value = String(pct);
+        if (musicVolumeValue) musicVolumeValue.textContent = `${pct}%`;
+      }
+      if (typeof settings.voiceVolumeIA === "number" && voiceVolumeSlider) {
+        const pct = Math.round(settings.voiceVolumeIA * 100);
+        voiceVolumeSlider.value = String(pct);
+        if (voiceVolumeValue) voiceVolumeValue.textContent = `${pct}%`;
       }
       const isManual = settings.moderationMode === "manual";
       moderationToggle.checked = isManual;

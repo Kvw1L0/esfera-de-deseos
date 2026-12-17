@@ -50,6 +50,16 @@
 
         <div class="mode-switch-box">
           <span class="mode-switch-text">
+            Pausa IA: <span id="stagePausedIALabel">No</span>
+          </span>
+          <label class="switch-toggle" title="Pausar lectura y silenciar escenario IA">
+            <input id="stagePausedIAToggle" type="checkbox" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="mode-switch-box">
+          <span class="mode-switch-text">
             Modo: <span id="modeLabel">Automático</span>
           </span>
           <label class="switch-toggle" title="Cambiar entre Automático y Moderación Manual">
@@ -95,6 +105,12 @@
         <a href="pantalla-ia.html" target="_blank" class="btn btn-gold" style="text-decoration:none;">
           🎙 Abrir Pantalla Voz IA
         </a>
+        <button id="goldenDrawBtn" class="btn btn-gold" type="button">
+          🎟 Sorteo Deseo Dorado
+        </button>
+        <button id="skipWishBtn" class="btn btn-ghost" type="button">
+          ⏭ Saltar Lectura
+        </button>
         <button id="fireworksBtn" class="btn btn-gold" type="button">
           🎆 Fuegos Artificiales
         </button>
@@ -104,6 +120,31 @@
         <button id="resetAllBtn" class="btn btn-danger" type="button">
           🗑 Reiniciar Esfera
         </button>
+      </div>
+    </section>
+
+    <!-- Consola Showrunner (Voz en Vivo & Volúmenes) -->
+    <section class="stage-controls glass-panel" style="display:flex;flex-direction:column;gap:14px;">
+      <span class="controls-title">Consola Showrunner (Santa en Vivo)</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input id="customSpeakInput" type="text" maxlength="240"
+          placeholder="Ej: ¡Bienvenidos todos al brindis! Ya comenzamos con la cena..."
+          style="flex:1;min-width:240px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(15,23,42,0.55);color:#fff;font-size:0.95rem;" />
+        <button id="customSpeakBtn" class="btn btn-emerald" type="button">
+          🎙 Santa, di esto ahora
+        </button>
+      </div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;">
+        <label style="display:flex;align-items:center;gap:10px;font-size:0.88rem;color:rgba(255,255,255,0.88);">
+          <span>🎵 Música Taller:</span>
+          <input id="musicVolumeSlider" type="range" min="0" max="100" value="50" style="accent-color:#f59e0b;" />
+          <strong id="musicVolumeValue">50%</strong>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;font-size:0.88rem;color:rgba(255,255,255,0.88);">
+          <span>🗣 Voz Santa:</span>
+          <input id="voiceVolumeSlider" type="range" min="0" max="100" value="100" style="accent-color:#10b981;" />
+          <strong id="voiceVolumeValue">100%</strong>
+        </label>
       </div>
     </section>
 
