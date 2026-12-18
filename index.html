@@ -1,84 +1,19 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Esfera de Deseos — Envía tu deseo</title>
-  <link rel="stylesheet" href="css/shared.css?v=20261214a" />
-  <link rel="stylesheet" href="css/mobile.css?v=20261214a" />
-</head>
-<body class="mobile-body globe-mobile-body">
-  <canvas id="mobileSnowCanvas" aria-hidden="true"></canvas>
-
-  <main class="mobile-shell globe-shell">
-    <header class="mobile-header">
-      <div class="brand-title">
-        <span class="brand-star">❄</span>
-        <h1>ESFERA <span>DE DESEOS</span></h1>
-      </div>
-    </header>
-
-    <!-- Esfera de Cristal Interactiva -->
-    <section class="snow-globe-stage">
-      <div class="snow-globe-wrap" id="snowGlobeWrap">
-        <div class="snow-globe-orb" id="snowGlobeOrb">
-          <canvas id="globeSnowCanvas" aria-hidden="true"></canvas>
-          <div class="snow-globe-pine-silhouette" aria-hidden="true"></div>
-          <div class="snow-globe-glass-glare" aria-hidden="true"></div>
-
-          <!-- Formulario dentro de la esfera -->
-          <div id="wishFormView" class="globe-inner-content">
-            <p class="globe-prompt">Bate tu celular para agitar la nieve y escribe tu deseo</p>
-            <input
-              id="authorInput"
-              class="globe-input"
-              type="text"
-              maxlength="36"
-              placeholder="Tu nombre"
-              autocomplete="name"
-            />
-            <div class="globe-textarea-wrap">
-              <textarea
-                id="wishInput"
-                class="globe-textarea"
-                maxlength="140"
-                placeholder="Escribe tu deseo navideño..."
-              ></textarea>
-              <span id="charCounter" class="globe-char-counter">0/140</span>
-            </div>
-          </div>
-
-          <!-- Confirmación tras enviar -->
-          <div id="wishSentView" class="globe-inner-content is-hidden">
-            <div class="sent-crystal-icon">❄</div>
-            <h2 class="sent-heading">¡Deseo en la Esfera!</h2>
-            <p class="sent-sub">Mira la pantalla gigante. ¡Sigue batiendo tu esfera para hacer nevar!</p>
-            <button id="downloadCardBtn" class="btn btn-gold globe-mini-btn" type="button">
-              📸 Descargar Recuerdo
-            </button>
-            <button id="anotherWishBtn" class="btn btn-ghost globe-mini-btn" type="button">
-              Escribir otro deseo
-            </button>
-          </div>
-        </div>
-
-        <div class="snow-globe-pedestal">
-          <span>✦ FELIZ NAVIDAD ✦</span>
-        </div>
-      </div>
-
-      <div class="globe-actions">
-        <button id="shakeBtn" class="btn btn-ghost globe-shake-btn" type="button">
-          ❄ Batir Esfera
-        </button>
-        <button id="sendWishBtn" class="btn btn-gold globe-send-btn" type="button">
-          ✨ Enviar Deseo
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <script src="js/firebase-config.js?v=20261214a"></script>
-  <script src="js/mobile.js?v=20261214a"></script>
-</body>
-</html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#471c12"><title>Mi carta a Santa · Methanex</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="/css/correo.css"></head><body>
+<video autoplay loop muted playsinline aria-hidden="true" src="https://santa-methanex-lab.vercel.app/assets/Taller_Magico_v2.mp4"></video>
+<main>
+<section id="home"><div class="brand">✦　 METHANEX　 ✦</div><h1>Mi carta a Santa</h1>
+<form id="start" autocomplete="off"><label for="name">¿Cómo te llamas?</label>
+<input id="name" required pattern=".*\S.*" maxlength="36" placeholder="Tu nombre o apodo" autocomplete="off">
+<fieldset><legend>Elige tu papel favorito</legend><div id="papers"></div></fieldset>
+<button class="red">Escribir mi carta　✎</button></form></section>
+<dialog id="editor"><form id="compose" autocomplete="off"><h2>Querido Santa,</h2><label for="wish">¿Qué deseas esta Navidad?</label>
+<textarea id="wish" required maxlength="140" rows="5" placeholder="Esta Navidad me gustaría…" autocomplete="off"></textarea>
+<small id="count">0 / 140</small><p>Usa solo tu nombre. No escribas tu dirección ni tu teléfono.</p>
+<button class="red">Preparar carta　✦</button><button type="button" id="back">Cambiar papel</button></form></dialog>
+<section hidden id="review"><div id="scene"><div id="mail"><div class="lining"></div><div class="flap"></div><div class="seal">★</div></div>
+<div id="sheet"><canvas id="letter" width="800" height="1132"></canvas><div id="fold"><canvas id="bottom" width="800" height="566"></canvas></div></div><div id="front"></div></div>
+<div id="actions"><button class="red" id="send">Enviar a Santa　➤</button><button id="edit">Corregir</button></div><div role="status" id="notice"></div></section>
+<section hidden id="done"><div class="brand">★　 CORREO DEL POLO NORTE　 ★</div><h1>¡Carta enviada!</h1><p>Tu deseo ya llegó al taller de Santa.</p><a id="download" download="Mi-carta-a-Santa.png">Guardar mi carta</a><button id="again" class="red">Escribir otra carta</button><small id="timer"></small></section>
+</main><script src="/js/firebase-config.js?v=20261214a"></script><script src="/js/correo.js"></script></body></html>
