@@ -267,7 +267,7 @@ function containsBlockedWords(text) {
         commandListeners.add(cb);
         return () => commandListeners.delete(cb);
       },
-      async submitWish({ author, message }) {
+      async submitWish({ author, message, paper=0 }) {
         const state = readState();
         const id = generateId();
         const blocked = containsBlockedWords(author) || containsBlockedWords(message);
@@ -276,6 +276,7 @@ function containsBlockedWords(text) {
           id,
           author: (author || "Anónimo").trim().slice(0, 36),
           message: (message || "").trim().slice(0, 140),
+          paper: Number.isInteger(paper)&&paper>=0&&paper<6?paper:0,
           status,
           createdAt: Date.now()
         };
@@ -454,7 +455,7 @@ function containsBlockedWords(text) {
         });
         return () => unsub();
       },
-      async submitWish({ author, message }) {
+      async submitWish({ author, message, paper=0 }) {
         await ensureInit();
         const id = generateId();
         const blocked = containsBlockedWords(author) || containsBlockedWords(message);
@@ -463,6 +464,7 @@ function containsBlockedWords(text) {
           id,
           author: (author || "Anónimo").trim().slice(0, 36),
           message: (message || "").trim().slice(0, 140),
+          paper: Number.isInteger(paper)&&paper>=0&&paper<6?paper:0,
           status,
           createdAt: Date.now()
         };

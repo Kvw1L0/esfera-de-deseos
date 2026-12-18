@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#471c12"><title>Mi carta a Santa · Methanex</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@600;800;900&display=swap">
-<link rel="stylesheet" href="/css/correo.css"></head><body>
+<link rel="stylesheet" href="/css/correo.css?v=6"></head><body>
 <video autoplay loop muted playsinline aria-hidden="true" src="https://santa-methanex-lab.vercel.app/assets/Taller_Magico_v2.mp4"></video>
 <main>
 <section id="home"><div class="brand">✦　 METHANEX　 ✦</div><h1>Mi carta a Santa</h1>
@@ -10,10 +10,10 @@
 <button class="red">Escribir mi carta　✎</button></form></section>
 <dialog id="editor"><form id="compose" autocomplete="off"><h2>Querido Santa,</h2><label for="wish">¿Qué deseas esta Navidad?</label>
 <textarea id="wish" required maxlength="140" rows="5" placeholder="Esta Navidad me gustaría…" autocomplete="off"></textarea>
-<small id="count">0 / 140</small><p>Usa solo tu nombre. No escribas tu dirección ni tu teléfono.</p>
+<small id="count">0 / 140</small><p>Santa puede mostrar tu carta en pantalla. Usa solo tu nombre o apodo. No escribas tu dirección ni tu teléfono.</p>
 <button class="red">Preparar carta　✦</button><button type="button" id="back">Cambiar papel</button></form></dialog>
 <section hidden id="review"><div id="scene"><div id="mail"><div class="lining"></div><div class="flap"></div><div class="seal">★</div></div>
 <div id="sheet"><canvas id="letter" width="800" height="1132"></canvas><div id="fold"><canvas id="bottom" width="800" height="566"></canvas></div></div><div id="front"></div></div>
 <div id="actions"><button class="red" id="send">Enviar a Santa　➤</button><button id="edit">Corregir</button></div><div role="status" id="notice"></div></section>
 <section hidden id="done"><div class="brand">★　 CORREO DEL POLO NORTE　 ★</div><h1>¡Carta enviada!</h1><p>Tu deseo ya llegó al taller de Santa.</p><a id="download" download="Mi-carta-a-Santa.png">Guardar mi carta</a><button id="again" class="red">Escribir otra carta</button><small id="timer"></small></section>
-</main><script src="/js/firebase-config.js?v=20261214a"></script><script src="/js/correo.js"></script></body></html>
+</main><script src="/js/firebase-config.js?v=six"></script><script src="/js/correo.js?v=6"></script></body></html>

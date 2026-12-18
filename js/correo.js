@@ -1,7 +1,10 @@
 const $=id=>document.getElementById(id), models=[
  ['Rodolfo',262,122,785,1112,90,325,366,85,8,'#d62852'],
  ['Santa',385,130,1229,1740,220,827,790,57.5,11,'#163461'],
- ['Galletitas',253,115,768,1088,130,346,510,67,6,'#00755f']
+ ['Galletitas',253,115,768,1088,130,346,510,67,6,'#00755f'],
+ ['Duende',469,117,1194,1686,197,518,796,118,6,'#c37813'],
+ ['Nieve',338,182,1194,1686,191,400,816,118,7,'#178c86'],
+ ['Jengibre',339,183,1194,1686,191,400,816,118,7,'#ad3329']
 ],images=models.map((m,i)=>{
  const img=new Image();img.src='/assets/papel'+i+'.webp';
  const l=document.createElement('label');l.innerHTML='<input type="radio" name="style" value="'+i+'" '+(i===0?'checked':'')+'><canvas width="400" height="566"></canvas><span>'+m[0]+'</span>';$('papers').append(l);return img
@@ -10,11 +13,16 @@ let selected,author,message,timer,writing,sending=false;
 const clean=s=>s.trim().replace(/\s+/g,' ');
 function paper(canvas,i,body='',signature=''){
  const [,sx,sy,w,h,x,y,width,gap,n]=models[i],ctx=canvas.getContext('2d');
- ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.drawImage(images[i],sx,sy,w,h,0,0,w,h);
+ ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);if(i>=3){
+ ctx.save();ctx.rotate(i===3?-.0805:.065);ctx.drawImage(images[i],-sx-3,-sy-3);ctx.restore();
+ ctx.fillStyle='#f5e6cf';ctx.fillRect(455,188,586,162);ctx.fillRect(165,1190,398,66);
+ ctx.textAlign='center';ctx.fillStyle='#004950';ctx.font='700 92px Caveat,cursive';ctx.fillText('Querido Santa,',746,298,555);
+ }else{
+ ctx.drawImage(images[i],sx,sy,w,h,0,0,w,h);
  const [a,b,c,d,size]=[[113,210,315,72,50],[432,697,373,98,70],[236,224,306,75,48]][i];
  ctx.fillStyle=['#fff7ee','#fff','#fbfaf8'][i];ctx.fillRect(a,b,c,d);
  ctx.textAlign='center';ctx.fillStyle='#bd2340';ctx.font='700 '+size+'px Caveat, cursive';ctx.fillText('Querido Santa,',a+c/2,b+d*.77,c-6);
- if(!body)return;
+ }if(!body)return;
  ctx.textAlign='left';ctx.fillStyle='#193560';
  const split=t=>Array.from(t).reduce((lines,ch)=>{
  let k=lines.length-1,v=lines[k]+ch;
@@ -24,15 +32,15 @@ function paper(canvas,i,body='',signature=''){
  }else lines[k]=v;
  return lines},['']).filter(Boolean);
  let lines;
- for(let fs=[45,51,45][i];fs>=10;fs--){ctx.font='600 '+fs+'px Caveat, "Segoe Print", cursive';lines=split(body);if(lines.length<n)break}
+ for(let fs=[45,51,45,59,59,59][i];fs>=10;fs--){ctx.font='600 '+fs+'px Caveat, "Segoe Print", cursive';lines=split(body);if(lines.length<n)break}
  const ink=[...lines,'Con cariño, '+signature];let delay=0;
  const base=document.createElement('canvas');base.width=canvas.width;base.height=canvas.height;base.getContext('2d').drawImage(canvas,0,0);
  function paint(t){
  ctx.drawImage(base,0,0,w,h);let left=t;
  ink.forEach((line,k)=>{
  const chars=Array.from(line),sign=k===ink.length-1;
- ctx.fillStyle=sign?'#a22239':'#193560';ctx.save();ctx.beginPath();ctx.rect(x,y+k*gap-gap,width*Math.min(1,Math.max(0,left/chars.length)),gap*1.4);ctx.clip();
- ctx.fillText(line,x,y+k*gap-4,width);ctx.restore();left-=chars.length
+ ctx.fillStyle=sign?'#a22239':'#193560';ctx.save();ctx.beginPath();const lineY=sign&&i>=3?1319:y+k*gap;ctx.rect(x,lineY-gap,width*Math.min(1,Math.max(0,left/chars.length)),gap*1.4);ctx.clip();
+ ctx.fillText(line,x,lineY-5,sign&&i>=3?510:width);ctx.restore();left-=chars.length
  });
  $('bottom').getContext('2d').drawImage(canvas,0,566,800,566,0,0,800,566)
  }
@@ -56,7 +64,7 @@ $('send').onclick=async()=>{
  sending=true;$('send').disabled=$('edit').disabled=true;$('notice').textContent='Entregando tu carta…';
  try{
  if(!window.EsferaDB||window.EsferaDB.isDemoMode)throw Error();
- const result=await window.EsferaDB.submitWish({author,message});
+ const result=await window.EsferaDB.submitWish({author,message,paper:selected});
  if(result.status==='rejected')throw Error('blocked');
  }catch(e){$('notice').textContent=e.message==='blocked'?'Revisa las palabras de tu carta.':'No pudimos confirmar el envío. Revisa tu conexión.';sending=false;$('send').disabled=$('edit').disabled=false;return}
  $('notice').textContent='';$('review').classList.add('sending');
