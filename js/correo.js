@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id), models=[
  const img=new Image();img.src='/assets/papel'+i+'.webp';
  const l=document.createElement('label');l.innerHTML='<input type="radio" name="style" value="'+i+'" '+(i===0?'checked':'')+'><canvas width="400" height="566"></canvas><span>'+m[0]+'</span>';$('papers').append(l);return img
 });
-let selected,author,message,timer,writing,sending=false;
+let selected,author,message,timer,writing,sending=false,requestId=null;
 const clean=s=>s.trim().replace(/\s+/g,' ');
 function paper(canvas,i,body='',signature=''){
  const [,sx,sy,w,h,x,y,width,gap,n]=models[i],ctx=canvas.getContext('2d');
@@ -52,7 +52,7 @@ $('start').onsubmit=e=>{e.preventDefault();selected=Number(new FormData(e.target
 $('back').onclick=()=>$('editor').close();
 $('wish').oninput=()=>{$('wish').setCustomValidity('');$('count').textContent=$('wish').value.length+' / 140'};
 $('compose').onsubmit=e=>{
- e.preventDefault();message=clean($('wish').value);
+ e.preventDefault();message=clean($('wish').value);requestId=null;
  if(!message){$('wish').setCustomValidity('Escribe tu deseo');$('wish').reportValidity();return}
  $('editor').close();$('home').hidden=true;$('review').hidden=false;$('send').disabled=true;$('notice').textContent='';
  $('scene').style.setProperty('--liner',models[selected][10]);paper($('letter'),selected,message,author);window.scrollTo(0,0)
@@ -64,7 +64,8 @@ $('send').onclick=async()=>{
  sending=true;$('send').disabled=$('edit').disabled=true;$('notice').textContent='Entregando tu carta…';
  try{
  if(!window.EsferaDB||window.EsferaDB.isDemoMode)throw Error();
- const result=await window.EsferaDB.submitWish({author,message,paper:selected});
+ requestId ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,"0")).join("");
+ const result=await window.EsferaDB.submitWish({author,message,paper:selected,requestId});
  if(result.status==='rejected')throw Error('blocked');
  }catch(e){$('notice').textContent=e.message==='blocked'?'Revisa las palabras de tu carta.':'No pudimos confirmar el envío. Revisa tu conexión.';sending=false;$('send').disabled=$('edit').disabled=false;return}
  $('notice').textContent='';$('review').classList.add('sending');
@@ -75,7 +76,7 @@ $('send').onclick=async()=>{
  },matchMedia('(prefers-reduced-motion: reduce)').matches?100:4100)
 };
 function reset(){
- clearInterval(timer);$('download').removeAttribute('href');$('start').reset();$('compose').reset();$('wish').oninput();$('name').value=$('wish').value=author=message='';$('review').classList.remove('sending');
+ clearInterval(timer);$('download').removeAttribute('href');$('start').reset();$('compose').reset();$('wish').oninput();$('name').value=$('wish').value=author=message='';requestId=null;$('review').classList.remove('sending');
  for(const id of ['letter','bottom'])$(id).width=$(id).width;
  $('done').hidden=true;$('home').hidden=false;sending=false;$('edit').disabled=false;window.scrollTo(0,0)
 }

@@ -157,7 +157,27 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Archivos estáticos
+  if (urlPath === "/api/wish") {
+    const { handle, HttpError } = require("./lib/wish-service.cjs");
+    try {
+      req.body = await readJsonBody(req);
+      const receipt = await handle(req);
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      res.end(JSON.stringify(receipt));
+    } catch (err) {
+      const status = err instanceof HttpError ? err.status : 503;
+      res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      res.end(JSON.stringify({ error: err instanceof HttpError ? err.message : "El taller no está disponible." }));
+    }
+    return;
+  }
+
+  // Archivos estáticos: only public web assets, never .env, source server or dependencies.
+  if (!/^\/(?:$|(?:index|admin|muro|pantalla(?:-ia)?)\.html$|(?:assets|css|js)\/)/.test(urlPath) ||
+      urlPath.split("/").some(part => part === ".." || part.startsWith("."))) {
+    res.writeHead(404); res.end("Not found"); return;
+  }
+
   const safeRel = path.normalize(urlPath === "/" ? "/index.html" : urlPath).replace(/^(\.\.[/\\])+/, "");
   const fullPath = path.join(__dirname, safeRel);
   if (!fullPath.startsWith(__dirname) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {

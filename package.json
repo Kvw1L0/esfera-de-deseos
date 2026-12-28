@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "Esfera de Deseos con proyección IA en vivo (ElevenLabs + OpenAI TTS + Avatar Lip-Sync)",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/wish.test.cjs",
+    "test:rules": "npx --yes firebase-tools@14.23.0 emulators:exec --only database --project demo-esfera-methanex \"node --test --test-concurrency=1 test/rules.test.cjs test/ingest-emulator.test.cjs\""
   },
   "engines": {
     "node": ">=20.0.0"

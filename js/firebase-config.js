@@ -359,37 +359,88 @@ function containsBlockedWords(text) {
     let currentSettings = { ...DEFAULT_STATE.settings };
     let initialized = false;
     let initPromise = null;
+    let authRole = null;
+    const operator = /(?:^|\/)(?:admin|pantalla(?:-ia)?|muro)(?:\.html)?\/?$/.test(location.pathname);
     const baseline = {
       shake: Date.now(), highlightTs: Date.now(), readAloudTs: Date.now(),
       speakCustomTs: Date.now(), goldenDrawTs: Date.now(), skipWish: Date.now(),
       fireworks: Date.now(), reset: Date.now()
     };
 
+    async function signInOperator(auth, authMod) {
+      await authMod.setPersistence(auth, authMod.browserSessionPersistence);
+      await auth.authStateReady();
+      async function roleOf(user) {
+        if (!user) return null;
+        const role = (await fbDb.get(fbDb.ref(db, "esfera_roles/" + user.uid))).val();
+        const adminPage = /(?:^|\/)admin(?:\.html)?\/?$/.test(location.pathname);
+        return role === "admin" || (role === "display" && !adminPage) ? role : null;
+      }
+      let role = await roleOf(auth.currentUser);
+      if (role) return role;
+      if (auth.currentUser) await authMod.signOut(auth);
+
+      // Native dialog keeps the existing operator UI and avoids storing passwords.
+      const dialog = document.createElement("dialog");
+      dialog.style.cssText = "max-width:360px;width:90%;padding:26px;color:#172321;background:#fff;border:0;border-radius:16px";
+      dialog.innerHTML = '<form><h2>Acceso al taller</h2><p>Ingresa tu cuenta autorizada para operar o proyectar.</p><label>Correo<input name="email" type="email" autocomplete="username" required style="display:block;width:100%;margin:8px 0 16px"></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required style="display:block;width:100%;margin:8px 0 16px"></label><button type="submit">Ingresar</button><p role="status"></p></form>';
+      document.body.append(dialog);
+      dialog.addEventListener("cancel", e => e.preventDefault());
+      dialog.showModal();
+      return new Promise(resolve => {
+        const form = dialog.querySelector("form"), status = dialog.querySelector("[role=status]");
+        form.addEventListener("submit", async event => {
+          event.preventDefault();
+          form.querySelector("button").disabled = true;
+          const fd = new FormData(form);
+          try {
+            await authMod.signInWithEmailAndPassword(auth, String(fd.get("email")), String(fd.get("password")));
+            role = await roleOf(auth.currentUser);
+            if (!role) { await authMod.signOut(auth); throw new Error("role"); }
+            form.reset(); dialog.close(); dialog.remove();
+            resolve(role);
+          } catch (_) {
+            form.elements.password.value = "";
+            status.textContent = "No se pudo iniciar sesión con una cuenta autorizada.";
+            form.querySelector("button").disabled = false;
+          }
+        });
+      });
+    }
+
     async function ensureInit() {
+      // The letter page must never authenticate to or subscribe to the database.
+      if (!operator) return { isDemoMode: false };
       if (initialized) return { isDemoMode: false };
       if (initPromise) return initPromise;
 
       initPromise = (async () => {
-        const [{ initializeApp }, databaseMod] = await Promise.all([
+        const [{ initializeApp }, databaseMod, authMod] = await Promise.all([
           import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js")
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js")
         ]);
         const app = initializeApp(FIREBASE_CONFIG);
+        const auth = authMod.getAuth(app);
         db = databaseMod.getDatabase(app);
         fbDb = databaseMod;
+        authRole = await signInOperator(auth, authMod);
 
         const settingsRef = fbDb.ref(db, `${DB_ROOT}/settings`);
         const snap = await fbDb.get(settingsRef);
-        if (!snap.exists()) {
-          await fbDb.set(settingsRef, DEFAULT_STATE.settings);
-        } else {
-          currentSettings = { ...DEFAULT_STATE.settings, ...snap.val() };
-        }
+        if (snap.exists()) currentSettings = { ...DEFAULT_STATE.settings, ...snap.val() };
+        else if (authRole === "admin") await fbDb.set(settingsRef, DEFAULT_STATE.settings);
         initialized = true;
         return { isDemoMode: false };
-      })();
+      })().catch(error => { initPromise = null; throw error; });
 
       return initPromise;
+    }
+
+    async function requireOperator(write = false) {
+      if (!operator) throw new Error("Acceso reservado al taller.");
+      await ensureInit();
+      if (write && authRole !== "admin") throw new Error("Acceso reservado al administrador.");
     }
 
     return {
@@ -397,8 +448,10 @@ function containsBlockedWords(text) {
       init: ensureInit,
       subscribeWishes(cb) {
         let unsub = () => {};
-        ensureInit().then(() => {
-          unsub = fbDb.onValue(fbDb.ref(db, `${DB_ROOT}/wishes`), (snap) => {
+        requireOperator().then(() => {
+          const ref = fbDb.ref(db, `${DB_ROOT}/wishes`);
+          const visible = authRole === "admin" ? ref : fbDb.query(ref, fbDb.orderByChild("status"), fbDb.equalTo("approved"));
+          unsub = fbDb.onValue(visible, (snap) => {
             cb(normalizeWishes(snap.val()));
           });
         });
@@ -406,7 +459,7 @@ function containsBlockedWords(text) {
       },
       subscribeSettings(cb) {
         let unsub = () => {};
-        ensureInit().then(() => {
+        requireOperator().then(() => {
           unsub = fbDb.onValue(fbDb.ref(db, `${DB_ROOT}/settings`), (snap) => {
             currentSettings = { ...DEFAULT_STATE.settings, ...(snap.val() || {}) };
             cb(currentSettings);
@@ -416,7 +469,7 @@ function containsBlockedWords(text) {
       },
       subscribeCommands(cb) {
         let unsub = () => {};
-        ensureInit().then(() => {
+        requireOperator().then(() => {
           unsub = fbDb.onValue(fbDb.ref(db, `${DB_ROOT}/commands`), (snap) => {
             const cmds = snap.val() || {};
             if (cmds.shake && cmds.shake > baseline.shake) {
@@ -455,60 +508,61 @@ function containsBlockedWords(text) {
         });
         return () => unsub();
       },
-      async submitWish({ author, message, paper=0 }) {
-        await ensureInit();
-        const id = generateId();
-        const blocked = containsBlockedWords(author) || containsBlockedWords(message);
-        const status = blocked ? "rejected" : (currentSettings.moderationMode === "auto" ? "approved" : "pending");
-        const wish = {
-          id,
-          author: (author || "Anónimo").trim().slice(0, 36),
-          message: (message || "").trim().slice(0, 140),
-          paper: Number.isInteger(paper)&&paper>=0&&paper<6?paper:0,
-          status,
-          createdAt: Date.now()
-        };
-        await fbDb.set(fbDb.ref(db, `${DB_ROOT}/wishes/${id}`), wish);
-        await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), { shake: Date.now() });
-        return wish;
+      async submitWish({ author, message, paper=0, requestId }) {
+        const response = await fetch("/api/wish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({
+            author, message, paper,
+            requestId: requestId || Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,"0")).join("")
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (response.status === 422) throw new Error("blocked");
+          throw new Error(result.error || "No pudimos confirmar el envío.");
+        }
+        if (!result.id || !["approved", "pending", "rejected"].includes(result.status)) throw new Error("Respuesta inválida.");
+        return result;
       },
       async updateWishStatus(wishId, status) {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/wishes/${wishId}`), { status });
         if (status === "approved") {
           await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), { shake: Date.now() });
         }
       },
       async updateSettings(patch) {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/settings`), patch);
       },
       async triggerShake() {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), { shake: Date.now() });
       },
       async triggerHighlight(wishId) {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), {
           highlight: { wishId, timestamp: Date.now() },
           shake: Date.now()
         });
       },
       async triggerReadAloud(wishId) {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), {
           readAloud: { wishId, timestamp: Date.now() },
           shake: Date.now()
         });
       },
       async triggerCustomSpeak(text) {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), {
           speakCustom: { text: String(text || "").trim().slice(0, 220), timestamp: Date.now() }
         });
       },
       async triggerGoldenDraw(wish) {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), {
           goldenDraw: {
             wishId: wish.id,
@@ -520,15 +574,15 @@ function containsBlockedWords(text) {
         });
       },
       async triggerSkipWish() {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), { skipWish: Date.now() });
       },
       async triggerFireworks() {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), { fireworks: Date.now() });
       },
       async resetAll() {
-        await ensureInit();
+        await requireOperator(true);
         await fbDb.set(fbDb.ref(db, `${DB_ROOT}/wishes`), null);
         await fbDb.update(fbDb.ref(db, `${DB_ROOT}/commands`), { reset: Date.now() });
       }
