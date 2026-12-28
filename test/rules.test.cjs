@@ -24,11 +24,11 @@ test("reglas: participante, operador de pantalla, administrador y emisor",async(
   const root="esfera_deseos", w={id:"w1",author:"Prueba",message:"Libro",paper:5,status:"approved",createdAt:1000};
   const pending={...w,id:"w2",status:"pending"};
   const owner=client("owner"), anon=client(), user=client(token("participant"));
-  const screen=client(token("screen","display")), admin=client(token("operator","admin"));
-  const service=client(token("esfera-letter-service","ingest")), impostor=client(token("other","ingest"));
+  const screen=client(token("screen")), admin=client(token("operator"));
+  const service=client(token("ingest")), santa=client(token("santa")), impostor=client(token("other","ingest"));
   const pass=async(p)=>{let r=await p;assert.equal(r.ok,true,JSON.stringify(r));return r.body};
   const fail=async(p)=>{let r=await p;assert.equal(r.ok,false,JSON.stringify(r));assert.ok([401,403].includes(r.status),JSON.stringify(r));};
-  await pass(owner("","PUT",{[root]:{wishes:{w1:w,w2:pending},settings:{moderationMode:"manual"},commands:{shake:1000}},methanex:{sentinel:true}}));
+  await pass(owner("","PUT",{[root]:{wishes:{w1:w,w2:pending},settings:{moderationMode:"manual"},commands:{shake:1000}},methanex:{sentinel:true},esfera_roles:{screen:"display",operator:"admin",ingest:"ingest",santa:"santa"}}));
   for(const db of [anon,user]){
     await fail(db(""));
     await fail(db(root+"/wishes"));
@@ -49,6 +49,9 @@ test("reglas: participante, operador de pantalla, administrador y emisor",async(
   await pass(admin(root+"/commands/fireworks","PUT",1234));
   await fail(admin(""));
   await fail(admin("methanex"));
+  assert.equal(await pass(admin("esfera_roles/operator")),"admin");
+  await fail(admin("esfera_roles/santa"));
+  await fail(user("esfera_roles/participant","PUT","admin"));
   await fail(service(root+"/wishes"));
   await pass(service(root+"/settings/moderationMode"));
   await pass(service(root+"/wishes/w3"));
@@ -64,5 +67,10 @@ test("reglas: participante, operador de pantalla, administrador y emisor",async(
   await pass(service(ratePath,"PUT",{begin:1000,count:1}));
   await fail(admin(ratePath));
   await fail(impostor(ratePath));
-  await pass(admin(root+"/wishes","DELETE"));
+  await pass(santa(root+"/wishes"));
+  await pass(santa(root+"/settings/moderationMode"));
+  await fail(santa(root+"/commands/fireworks","PUT",1234));
+  await fail(santa(root+"/wishes/w1","PUT",{...w,message:"Cambio"}));
+  await fail(santa(root+"/wishes/w1","DELETE"));
+  await pass(santa(root+"/wishes","DELETE"));
 });

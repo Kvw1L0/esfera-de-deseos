@@ -372,8 +372,7 @@ function containsBlockedWords(text) {
       await auth.authStateReady();
       async function roleOf(user) {
         if (!user) return null;
-        const token = await user.getIdTokenResult();
-        const role = token.claims.esferaRole;
+        const role = (await fbDb.get(fbDb.ref(db, "esfera_roles/" + user.uid))).val();
         const adminPage = /(?:^|\/)admin(?:\.html)?\/?$/.test(location.pathname);
         return role === "admin" || (role === "display" && !adminPage) ? role : null;
       }
@@ -423,9 +422,9 @@ function containsBlockedWords(text) {
         ]);
         const app = initializeApp(FIREBASE_CONFIG);
         const auth = authMod.getAuth(app);
-        authRole = await signInOperator(auth, authMod);
         db = databaseMod.getDatabase(app);
         fbDb = databaseMod;
+        authRole = await signInOperator(auth, authMod);
 
         const settingsRef = fbDb.ref(db, `${DB_ROOT}/settings`);
         const snap = await fbDb.get(settingsRef);

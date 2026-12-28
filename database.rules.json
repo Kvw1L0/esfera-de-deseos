@@ -4,54 +4,96 @@
     ".write": false,
     "esfera_deseos": {
       "wishes": {
-        ".read": "auth != null && (auth.token.esferaRole === 'admin' || (auth.token.esferaRole === 'display' && query.orderByChild === 'status' && query.equalTo === 'approved'))",
-        ".write": "auth != null && auth.token.esferaRole === 'admin'",
-        ".indexOn": ["status"],
+        ".read": "auth != null && (root.child('esfera_roles').child(auth.uid).val() === 'admin' || root.child('esfera_roles').child(auth.uid).val() === 'santa' || (root.child('esfera_roles').child(auth.uid).val() === 'display' && query.orderByChild === 'status' && query.equalTo === 'approved'))",
+        ".write": "auth != null && (root.child('esfera_roles').child(auth.uid).val() === 'admin' || (root.child('esfera_roles').child(auth.uid).val() === 'santa' && !newData.exists()))",
+        ".indexOn": [
+          "status"
+        ],
         "$id": {
-          ".read": "auth != null && auth.uid === 'esfera-letter-service' && auth.token.esferaRole === 'ingest'",
-          ".write": "auth != null && auth.uid === 'esfera-letter-service' && auth.token.esferaRole === 'ingest' && !data.exists() && newData.exists()",
+          ".read": "auth != null && root.child('esfera_roles').child(auth.uid).val() === 'ingest'",
+          ".write": "auth != null && root.child('esfera_roles').child(auth.uid).val() === 'ingest' && !data.exists() && newData.exists()",
           ".validate": "newData.hasChildren(['id','author','message','status','createdAt']) && newData.child('id').val() === $id",
-          "id": { ".validate": "newData.isString() && newData.val() === $id" },
-          "author": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 36" },
-          "message": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 140" },
-          "paper": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 === 0" },
-          "status": { ".validate": "newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'rejected'" },
-          "createdAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
-          "$other": { ".validate": false }
+          "id": {
+            ".validate": "newData.isString() && newData.val() === $id"
+          },
+          "author": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 36"
+          },
+          "message": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 140"
+          },
+          "paper": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 === 0"
+          },
+          "status": {
+            ".validate": "newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'rejected'"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       },
       "settings": {
-        ".read": "auth != null && (auth.token.esferaRole === 'admin' || auth.token.esferaRole === 'display')",
-        ".write": "auth != null && auth.token.esferaRole === 'admin'",
+        ".read": "auth != null && (root.child('esfera_roles').child(auth.uid).val() === 'admin' || root.child('esfera_roles').child(auth.uid).val() === 'display')",
+        ".write": "auth != null && root.child('esfera_roles').child(auth.uid).val() === 'admin'",
         "moderationMode": {
-          ".read": "auth != null && auth.uid === 'esfera-letter-service' && auth.token.esferaRole === 'ingest'",
+          ".read": "auth != null && (root.child('esfera_roles').child(auth.uid).val() === 'ingest' || root.child('esfera_roles').child(auth.uid).val() === 'santa')",
           ".validate": "newData.val() === 'auto' || newData.val() === 'manual'"
         },
-        "audioEnabled": { ".validate": "newData.isBoolean()" },
-        "autoReadIA": { ".validate": "newData.isBoolean()" },
-        "musicEnabledIA": { ".validate": "newData.isBoolean()" },
-        "stagePausedIA": { ".validate": "newData.isBoolean()" },
-        "musicVolumeIA": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
-        "voiceVolumeIA": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
-        "$other": { ".validate": false }
+        "audioEnabled": {
+          ".validate": "newData.isBoolean()"
+        },
+        "autoReadIA": {
+          ".validate": "newData.isBoolean()"
+        },
+        "musicEnabledIA": {
+          ".validate": "newData.isBoolean()"
+        },
+        "stagePausedIA": {
+          ".validate": "newData.isBoolean()"
+        },
+        "musicVolumeIA": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+        },
+        "voiceVolumeIA": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+        },
+        "$other": {
+          ".validate": false
+        }
       },
       "commands": {
-        ".read": "auth != null && (auth.token.esferaRole === 'admin' || auth.token.esferaRole === 'display')",
-        ".write": "auth != null && auth.token.esferaRole === 'admin'",
+        ".read": "auth != null && (root.child('esfera_roles').child(auth.uid).val() === 'admin' || root.child('esfera_roles').child(auth.uid).val() === 'display')",
+        ".write": "auth != null && root.child('esfera_roles').child(auth.uid).val() === 'admin'",
         "shake": {
-          ".write": "auth != null && auth.uid === 'esfera-letter-service' && auth.token.esferaRole === 'ingest' && newData.exists()",
+          ".write": "auth != null && root.child('esfera_roles').child(auth.uid).val() === 'ingest' && newData.exists()",
           ".validate": "newData.isNumber() && newData.val() >= 0"
         }
       },
       "privateRate": {
         "$hash": {
-          ".read": "auth != null && auth.uid === 'esfera-letter-service' && auth.token.esferaRole === 'ingest'",
-          ".write": "auth != null && auth.uid === 'esfera-letter-service' && auth.token.esferaRole === 'ingest' && newData.exists()",
+          ".read": "auth != null && root.child('esfera_roles').child(auth.uid).val() === 'ingest'",
+          ".write": "auth != null && root.child('esfera_roles').child(auth.uid).val() === 'ingest' && newData.exists()",
           ".validate": "$hash.matches(/^[a-f0-9]{64}$/) && newData.hasChildren(['begin','count'])",
-          "begin": { ".validate": "newData.isNumber() && newData.val() > 0" },
-          "count": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500" },
-          "$other": { ".validate": false }
+          "begin": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "count": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
+      }
+    },
+    "esfera_roles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
       }
     }
   }
