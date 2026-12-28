@@ -1,0 +1,23 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { initializeApp, deleteApp } = require("firebase-admin/app");
+const { getDatabase } = require("firebase-admin/database");
+const {submitWish,createFirebaseStore} = require("../lib/wish-service.cjs");
+const host=process.env.FIREBASE_DATABASE_EMULATOR_HOST;
+if (!/^127\.0\.0\.1:\d+$/.test(host || "")) throw Error("Este test requiere emulador local.");
+const projectId="demo-esfera-methanex";
+test("SDK emisor: transacciones reales, reintento y aislamiento", {timeout:15000}, async t=>{
+ const app=initializeApp({projectId,databaseURL:"https://"+projectId+"-default-rtdb.firebaseio.com",databaseAuthVariableOverride:{uid:"esfera-letter-service",token:{esferaRole:"ingest"}}},"ingest-test");
+ t.after(()=>deleteApp(app));
+ const db=getDatabase(app);
+ const root="esfera_deseos";
+ const store=createFirebaseStore(db);
+ const seed=await fetch("http://"+host+"/"+root+"/settings/moderationMode.json?ns="+projectId+"-default-rtdb",{method:"PUT",headers:{Authorization:"Bearer owner","Content-Type":"application/json"},body:'"manual"'});
+ assert.equal(seed.ok,true);
+ const body={author:"Usuario de prueba",message:"Carta de prueba",paper:4,requestId:"c".repeat(32)};
+ const first=await submitWish({body,store,rateKey:"b".repeat(64),limit:20,now:Date.now()});
+ assert.equal(first.status,"pending");
+ const second=await submitWish({body,store,rateKey:"b".repeat(64),limit:20,now:Date.now()});
+ assert.deepEqual(first,second);
+ await assert.rejects(db.ref(root+"/wishes").get());
+});

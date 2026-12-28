@@ -4,3 +4,8 @@ Thumbs.db
 node_modules
 .env
 .env.local
+
+# Emulator/debug output
+firebase-debug.log
+database-debug.log
+*-debug.log
